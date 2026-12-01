@@ -1,0 +1,206 @@
+{
+  "teamMeta": {},
+  "settings": {
+    "name": "Paddock Cup 2026",
+    "logo": "",
+    "banner": "",
+    "accent": "#ff5a1f",
+    "pin": "1234",
+    "scale": "25,18,15,12,10,8,6,4,2,1",
+    "flPts": 0
+  },
+  "drivers": [
+    {
+      "id": "d1",
+      "name": "Lucas Marchand",
+      "number": "7",
+      "team": "Apex Racing",
+      "car": "Porsche 911 GT3 R",
+      "cat": "GT3",
+      "specs": "4.0L flat-6 · 565 ch · 1 300 kg",
+      "photo": "",
+      "carPhoto": ""
+    },
+    {
+      "id": "d2",
+      "name": "Emma Vidal",
+      "number": "21",
+      "team": "Apex Racing",
+      "car": "Porsche 911 GT3 R",
+      "cat": "GT3",
+      "specs": "4.0L flat-6 · 565 ch · 1 300 kg",
+      "photo": "",
+      "carPhoto": ""
+    },
+    {
+      "id": "d3",
+      "name": "Noah Keller",
+      "number": "11",
+      "team": "Vortex Motorsport",
+      "car": "Ferrari 296 GT3",
+      "cat": "GT3",
+      "specs": "3.0L V6 twin-turbo · 600 ch · 1 270 kg",
+      "photo": "",
+      "carPhoto": ""
+    },
+    {
+      "id": "d4",
+      "name": "Inès Moreau",
+      "number": "33",
+      "team": "Vortex Motorsport",
+      "car": "Ferrari 296 GT3",
+      "cat": "GT3",
+      "specs": "3.0L V6 twin-turbo · 600 ch · 1 270 kg",
+      "photo": "",
+      "carPhoto": ""
+    },
+    {
+      "id": "d5",
+      "name": "Tom Lindqvist",
+      "number": "88",
+      "team": "Nordic GT",
+      "car": "McLaren 720S GT3",
+      "cat": "GT3",
+      "specs": "4.0L V8 twin-turbo · 550 ch · 1 285 kg",
+      "photo": "",
+      "carPhoto": ""
+    },
+    {
+      "id": "d6",
+      "name": "Sofia Rinaldi",
+      "number": "5",
+      "team": "Nordic GT",
+      "car": "McLaren 720S GT3",
+      "cat": "GT3",
+      "specs": "4.0L V8 twin-turbo · 550 ch · 1 285 kg",
+      "photo": "",
+      "carPhoto": ""
+    }
+  ],
+  "races": [
+    {
+      "id": "r1",
+      "name": "GP de Spa",
+      "circuit": "Spa-Francorchamps",
+      "date": "2026-09-13",
+      "status": "done"
+    },
+    {
+      "id": "r2",
+      "name": "GP du Mans",
+      "circuit": "Circuit de la Sarthe",
+      "date": "2026-10-11",
+      "status": "done"
+    },
+    {
+      "id": "r3",
+      "name": "GP de Monza",
+      "circuit": "Autodromo Nazionale",
+      "date": "2026-12-06",
+      "status": "next"
+    }
+  ],
+  "results": {
+    "r1": [
+      {
+        "driverId": "d3",
+        "pos": 1,
+        "time": "1:32:10.482",
+        "fl": true,
+        "pts": 25,
+        "car": ""
+      },
+      {
+        "driverId": "d1",
+        "pos": 2,
+        "time": "+ 4.230s",
+        "fl": false,
+        "pts": 18,
+        "car": ""
+      },
+      {
+        "driverId": "d5",
+        "pos": 3,
+        "time": "+ 9.871s",
+        "fl": false,
+        "pts": 15,
+        "car": ""
+      },
+      {
+        "driverId": "d2",
+        "pos": 4,
+        "time": "+ 15.002s",
+        "fl": false,
+        "pts": 12,
+        "car": ""
+      },
+      {
+        "driverId": "d6",
+        "pos": 5,
+        "time": "+ 31.440s",
+        "fl": false,
+        "pts": 10,
+        "car": ""
+      },
+      {
+        "driverId": "d4",
+        "pos": 6,
+        "time": "+ 1 tour",
+        "fl": false,
+        "pts": 8,
+        "car": ""
+      }
+    ],
+    "r2": [
+      {
+        "driverId": "d1",
+        "pos": 1,
+        "time": "1:45:02.117",
+        "fl": false,
+        "pts": 25,
+        "car": ""
+      },
+      {
+        "driverId": "d3",
+        "pos": 2,
+        "time": "+ 2.904s",
+        "fl": true,
+        "pts": 18,
+        "car": ""
+      },
+      {
+        "driverId": "d2",
+        "pos": 3,
+        "time": "+ 7.350s",
+        "fl": false,
+        "pts": 15,
+        "car": ""
+      },
+      {
+        "driverId": "d4",
+        "pos": 4,
+        "time": "+ 12.618s",
+        "fl": false,
+        "pts": 12,
+        "car": ""
+      },
+      {
+        "driverId": "d5",
+        "pos": 5,
+        "time": "+ 40.205s",
+        "fl": false,
+        "pts": 10,
+        "car": ""
+      },
+      {
+        "driverId": "d6",
+        "pos": 6,
+        "time": "DNF",
+        "fl": false,
+        "pts": 0,
+        "car": ""
+      }
+    ]
+  },
+  "updated": 1
+}

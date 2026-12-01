@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121316" id="tc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Championnat" id="atitle">
+<title>Championnat</title>
+<link rel="manifest" id="mf"><link rel="apple-touch-icon" id="ai" href="">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--ac:#ff5a1f;--bg:#121316;--sf:#1c1e23;--sf2:#25282f;--ln:#2e323a;--tx:#eceef2;--mu:#8b919d}
+*{-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font-family:Barlow,system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.hd{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:700;letter-spacing:.01em}
+.hdr{position:sticky;top:0;z-index:20;background:rgba(18,19,22,.92);backdrop-filter:blur(10px);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:10px}
+.hdr img{height:32px;width:32px;object-fit:contain;border-radius:6px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#16171b;border-top:1px solid var(--ln);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;padding:9px 0 8px;font-size:11px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px;border-top:2px solid transparent}
+.nav button.on{color:var(--ac);border-top-color:var(--ac)}
+.nav svg{width:21px;height:21px}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 0}
+.row{display:flex;align-items:center;gap:10px;width:100%;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:9px 10px;margin-bottom:7px;text-align:left}
+.row small,.mu{color:var(--mu);font-size:12px}
+.pos{min-width:30px;height:30px;border-radius:6px;display:grid;place-items:center;font-family:'Barlow Condensed';font-weight:800;font-size:17px;background:var(--sf2);color:var(--mu)}
+.p1{background:#e9b92c;color:#2a2000}.p2{background:#b9c0cb;color:#1c2128}.p3{background:#c27a3d;color:#251200}
+.num{font-family:'Barlow Condensed';font-weight:800;font-size:19px;color:var(--ac);min-width:28px;text-align:center;font-style:italic}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--sf2);flex:none}
+.pts{font-family:'Barlow Condensed';font-weight:800;font-size:24px;line-height:1}
+.chip{padding:7px 14px;border-radius:999px;border:1px solid var(--ln);font-size:13px;font-weight:600;color:var(--mu);white-space:nowrap}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn{background:var(--ac);color:#fff;border-radius:9px;padding:10px 14px;font-weight:600;font-size:14px}
+.btn.g{background:var(--sf2);color:var(--tx);border:1px solid var(--ln)}
+.btn.r{background:#3a1519;color:#ff7b86;border:1px solid #5a2128}
+.in{width:100%;background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:9px 10px;color:var(--tx);font-size:15px;outline:none}
+.in:focus{border-color:var(--ac)}
+label.l{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.fl{background:#7b2fd6;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;border:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ac);color:#fff;padding:9px 16px;border-radius:999px;font-weight:600;z-index:60;font-size:14px}
+.tb{height:3px;border-radius:2px;margin-top:5px}
+.gs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac)}
+</style></head>
+<body>
+<div id="app"></div><div id="modal"></div>
+<script>
+/* ============ DATA LAYER ============ */
+const KEY='champ_v1', DEF_SCALE=[25,18,15,12,10,8,6,4,2,1];
+/* Pour du temps réel (Supabase/Firebase) : remplacer load()/save() par des appels réseau,
+   ex. save(s){ supabase.from('champ').upsert({id:1,data:s}) } et load() qui lit la ligne id=1.
+   Le reste de l'application ne change pas. */
+const DB={load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},
+ save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){toast('Stockage plein : réduisez la taille des images')}}};
+const scale=()=>{const a=String(S.settings.scale||'').split(/[,\s;]+/).map(Number).filter(n=>!isNaN(n)&&n>=0);return a.length?a:DEF_SCALE};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function demo(){
+ const D=(id,name,number,team,car,cat,specs)=>({id,name,number,team,car,cat,specs,photo:'',carPhoto:''});
+ const mk=a=>a.map(([d,t,fl],i)=>({driverId:d,pos:i+1,time:t,fl:!!fl,pts:t==='DNF'?0:(DEF_SCALE[i]||0),car:''}));
+ return{teamMeta:{},settings:{name:'Paddock Cup 2026',logo:'',banner:'',accent:'#ff5a1f',pin:'1234',scale:'25,18,15,12,10,8,6,4,2,1',flPts:0},
+ drivers:[D('d1','Lucas Marchand','7','Apex Racing','Porsche 911 GT3 R','GT3','4.0L flat-6 · 565 ch · 1 300 kg'),
+ D('d2','Emma Vidal','21','Apex Racing','Porsche 911 GT3 R','GT3','4.0L flat-6 · 565 ch · 1 300 kg'),
+ D('d3','Noah Keller','11','Vortex Motorsport','Ferrari 296 GT3','GT3','3.0L V6 twin-turbo · 600 ch · 1 270 kg'),
+ D('d4','Inès Moreau','33','Vortex Motorsport','Ferrari 296 GT3','GT3','3.0L V6 twin-turbo · 600 ch · 1 270 kg'),
+ D('d5','Tom Lindqvist','88','Nordic GT','McLaren 720S GT3','GT3','4.0L V8 twin-turbo · 550 ch · 1 285 kg'),
+ D('d6','Sofia Rinaldi','5','Nordic GT','McLaren 720S GT3','GT3','4.0L V8 twin-turbo · 550 ch · 1 285 kg')],
+ races:[{id:'r1',name:'GP de Spa',circuit:'Spa-Francorchamps',date:'2026-09-13',status:'done'},
+ {id:'r2',name:'GP du Mans',circuit:'Circuit de la Sarthe',date:'2026-10-11',status:'done'},
+ {id:'r3',name:'GP de Monza',circuit:'Autodromo Nazionale',date:'2026-12-06',status:'next'}],
+ results:{r1:mk([['d3','1:32:10.482',1],['d1','+ 4.230s'],['d5','+ 9.871s'],['d2','+ 15.002s'],['d6','+ 31.440s'],['d4','+ 1 tour']]),
+ r2:mk([['d1','1:45:02.117'],['d3','+ 2.904s',1],['d2','+ 7.350s'],['d4','+ 12.618s'],['d5','+ 40.205s'],['d6','DNF']])}};}
+let S=DB.load()||demo();S.teamMeta=S.teamMeta||{};
+let ui={tab:'champ',sub:'d',race:null,at:'look',auth:false,rr:null};
+const save=()=>{S.updated=Date.now();DB.save(S)};
+const $=s=>document.querySelector(s);
+
+/* ============ HELPERS ============ */
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const tcol=t=>(S.teamMeta[t]&&S.teamMeta[t].color)||`hsl(${hue(t)},70%,55%)`;
+const hex=t=>{const h=hue(t),l=.55,a=.7*Math.min(l,1-l),k=n=>(n+h/30)%12,f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')};
+const tl=t=>S.teamMeta[t]&&S.teamMeta[t].logo?`<img class="av" style="border-radius:8px;object-fit:contain" src="${esc(S.teamMeta[t].logo)}" alt="">`:'';
+const svgU=s=>'data:image/svg+xml,'+encodeURIComponent(s);
+const avatar=d=>svgU(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='${tcol(d.team)}'/><text x='40' y='52' font-size='32' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='#fff'>${esc((d.name||'?').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase())}</text></svg>`);
+const carImg=d=>d.carPhoto||svgU(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 110'><rect width='240' height='110' fill='#1c1e23'/><path d='M18 74L42 52Q62 38 102 38H150Q182 40 202 56L224 64V78H18Z' fill='${tcol(d.team)}'/><path d='M70 44H100V56H56Z M108 44H146Q160 46 170 56H108Z' fill='#0e0f12' opacity='.7'/><circle cx='66' cy='80' r='13' fill='#0b0b0c'/><circle cx='176' cy='80' r='13' fill='#0b0b0c'/></svg>`);
+const pc=p=>p==1?'p1':p==2?'p2':p==3?'p3':'';
+const fdate=d=>d?new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
+const drv=id=>S.drivers.find(d=>d.id===id);
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function stats(){const m={};S.drivers.forEach(d=>m[d.id]={d,pts:0,w:0,p:0,h:[]});
+ S.races.forEach(r=>{if(r.status!=='done')return;(S.results[r.id]||[]).forEach(x=>{const o=m[x.driverId];if(!o)return;o.pts+=+x.pts||0;if(x.pos==1)o.w++;if(x.pos>=1&&x.pos<=3)o.p++;o.h.push({r,x})})});
+ const a=Object.values(m).sort((a,b)=>b.pts-a.pts||b.w-a.w||b.p-a.p||a.d.name.localeCompare(b.d.name));a.forEach((o,i)=>o.rank=i+1);return a}
+function teams(){const m={};stats().forEach(o=>{const t=o.d.team||'—';m[t]=m[t]||{t,pts:0,w:0,n:[]};m[t].pts+=o.pts;m[t].w+=o.w;m[t].n.push(o.d.name)});
+ return Object.values(m).sort((a,b)=>b.pts-a.pts||b.w-a.w).map((x,i)=>({...x,rank:i+1}))}
+function imgData(file,max,type,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL(type,.82))};i.src=r.result};r.readAsDataURL(file)}
+function pick(inp,target,max,type){if(inp.files[0])imgData(inp.files[0],max,type||'image/jpeg',u=>{setImg(target,u);toast('Image chargée')})}
+
+/* ============ BRAND / PWA ============ */
+function makeIcon(cb){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+ const fb=()=>{x.fillStyle=S.settings.accent;x.fillRect(0,0,512,512);x.fillStyle='#fff';x.font='bold 300px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText((S.settings.name||'C')[0].toUpperCase(),256,280);cb(c.toDataURL('image/png'))};
+ if(!S.settings.logo)return fb();
+ const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{try{x.fillStyle='#121316';x.fillRect(0,0,512,512);const r=Math.min(400/i.width,400/i.height),w=i.width*r,h=i.height*r;x.drawImage(i,(512-w)/2,(512-h)/2,w,h);cb(c.toDataURL('image/png'))}catch(e){fb()}};i.onerror=fb;i.src=S.settings.logo}
+function brand(){const s=S.settings;document.documentElement.style.setProperty('--ac',s.accent);document.title=s.name;$('#atitle').content=s.name;
+ makeIcon(url=>{$('#ai').href=url;const m={name:s.name,short_name:s.name.slice(0,12),start_url:location.href.split('#')[0],display:'standalone',background_color:'#121316',theme_color:'#121316',icons:[{src:url,sizes:'512x512',type:'image/png',purpose:'any'}]};
+ $('#mf').href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))})}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ============ VIEWS ============ */
+function drow(o){const d=o.d;return `<button class="row" onclick="drvModal('${d.id}')"><span class="pos ${pc(o.rank)}">${o.rank}</span><span class="num">${esc(d.number)}</span><img class="av" src="${esc(d.photo||avatar(d))}" alt=""><div class="flex-1 min-w-0"><div class="hd text-lg leading-tight truncate">${esc(d.name)}</div><small class="block truncate">${esc(d.team)} · ${esc(d.car)}</small><div class="tb" style="background:${tcol(d.team)};width:34px"></div></div><div class="text-right"><div class="pts">${o.pts}</div><small>${o.w} vic.</small></div></button>`}
+function vChamp(){const s=S.settings;
+ const ban=`<div class="relative overflow-hidden rounded-xl mb-3" style="height:150px;background:${s.banner?`url('${esc(s.banner)}') center/cover`:'linear-gradient(135deg,var(--ac),#1c1e23 70%)'}"><div class="absolute inset-0" style="background:linear-gradient(0deg,rgba(18,19,22,.9),transparent 70%)"></div><div class="absolute bottom-3 left-3 right-3 flex items-center gap-3">${s.logo?`<img src="${esc(s.logo)}" class="h-12 w-12 object-contain" alt="">`:''}<h1 class="text-3xl leading-none">${esc(s.name)}</h1></div></div>`;
+ const tabs=`<div class="flex gap-2 mb-3"><button class="chip ${ui.sub==='d'?'on':''}" onclick="ui.sub='d';render()">Pilotes</button><button class="chip ${ui.sub==='t'?'on':''}" onclick="ui.sub='t';render()">Équipes</button></div>`;
+ const body=ui.sub==='d'?stats().map(drow).join(''):teams().map(t=>`<div class="row"><span class="pos ${pc(t.rank)}">${t.rank}</span>${tl(t.t)}<div class="flex-1 min-w-0"><div class="hd text-lg">${esc(t.t)}</div><small class="block truncate">${t.n.map(esc).join(' · ')}</small><div class="tb" style="background:${tcol(t.t)};width:34px"></div></div><div class="text-right"><div class="pts">${t.pts}</div><small>${t.w} vic.</small></div></div>`).join('');
+ return ban+tabs+(body||'<p class="mu">Aucun pilote. Ajoutez-en dans l’onglet Admin.</p>')}
+function vRaces(){
+ if(ui.race){const r=S.races.find(x=>x.id===ui.race);if(r){const rs=(S.results[r.id]||[]).slice().sort((a,b)=>(a.pos||99)-(b.pos||99));
+  return `<button class="chip mb-3" onclick="ui.race=null;render()">‹ Calendrier</button><h2 class="text-3xl">${esc(r.name)}</h2><p class="mu mb-3">${esc(r.circuit)} · ${fdate(r.date)}</p>${r.img?`<img src="${esc(r.img)}" class="w-full h-36 object-cover rounded-xl mb-3" alt="">`:''}${r.note?`<p class="mb-3 text-sm">${esc(r.note)}</p>`:''}${ui.auth?`<div class="flex gap-2 mb-3"><button class="btn g flex-1" onclick="raceForm('${r.id}')">✎ Modifier</button><button class="btn flex-1" onclick="ui.rr='${r.id}';ui.at='res';ui.tab='admin';render()">Saisir les résultats</button></div>`:''}`+(rs.length?rs.map(x=>{const d=drv(x.driverId);if(!d)return'';return `<button class="row" onclick="drvModal('${d.id}')"><span class="pos ${pc(x.pos)}">${x.pos||'–'}</span><span class="num">${esc(d.number)}</span><div class="flex-1 min-w-0"><div class="hd text-lg leading-tight truncate">${esc(d.name)} ${x.fl?'<span class="fl">MEILLEUR TOUR</span>':''}</div><small class="block truncate">${esc(x.car||d.car)}</small></div><div class="text-right"><div class="pts">${x.pts||0}<small> pts</small></div><small>${esc(x.time)}</small></div></button>`}).join(''):'<p class="mu">Résultats pas encore disponibles.</p>')}}
+ return `<h2 class="text-3xl mb-3">Calendrier</h2>${ui.auth?`<button class="btn w-full mb-3" onclick="raceForm()">+ Créer une course</button>`:''}`+S.races.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>`<button class="row" onclick="ui.race='${r.id}';render()"><div class="flex-1"><div class="hd text-xl">${esc(r.name)}</div><small>${esc(r.circuit)} · ${fdate(r.date)}</small></div><span class="chip ${r.status==='done'?'':'on'}">${r.status==='done'?'Terminée':'À venir'}</span></button>`).join('')}
+function vDrivers(){return `<h2 class="text-3xl mb-3">Pilotes & voitures</h2>${ui.auth?`<button class="btn w-full mb-3" onclick="drvForm()">+ Ajouter un pilote</button>`:''}<div class="gs">`+stats().map(o=>{const d=o.d;return `<button class="card text-left p-0 overflow-hidden" onclick="drvModal('${d.id}')"><img src="${esc(carImg(d))}" class="w-full h-24 object-cover" alt=""><div class="p-2.5 flex gap-2 items-center"><img class="av" style="width:36px;height:36px" src="${esc(d.photo||avatar(d))}" alt=""><div class="min-w-0"><div class="hd leading-tight truncate"><span class="acc" style="color:var(--ac)">#${esc(d.number)}</span> ${esc(d.name)}</div><small class="block truncate">${esc(d.team)}</small></div></div><div class="px-2.5 pb-2.5 mu truncate">${esc(d.car)}</div></button>`}).join('')+`</div>`}
+function drvModal(id){const o=stats().find(x=>x.d.id===id);if(!o)return;const d=o.d;
+ $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)closeM()"><div class="sheet"><img src="${esc(carImg(d))}" class="w-full h-52 object-cover" alt=""><div class="wrap"><div class="flex items-center gap-3 -mt-12 relative"><img class="av" style="width:76px;height:76px;border:3px solid var(--bg)" src="${esc(d.photo||avatar(d))}" alt=""><div class="pt-10"><h2 class="text-3xl leading-none"><span style="color:var(--ac)">#${esc(d.number)}</span> ${esc(d.name)}</h2><span class="mu">${esc(d.team)}</span></div></div>
+ <div class="grid grid-cols-4 gap-2 my-4 text-center">${[['Pts',o.pts],['Pos.','P'+o.rank],['Vic.',o.w],['Podiums',o.p]].map(a=>`<div class="card p-2"><div class="pts">${a[1]}</div><small>${a[0]}</small></div>`).join('')}</div>
+ <div class="card mb-4"><h3 class="text-xl">${esc(d.car)}</h3><p class="mu">${esc(d.cat)}</p><p class="text-sm mt-1">${esc(d.specs)}</p></div>
+ <h3 class="text-xl mb-2">Résultats</h3>${o.h.map(({r,x})=>`<div class="row"><span class="pos ${pc(x.pos)}">${x.pos||'–'}</span><div class="flex-1"><b>${esc(r.name)}</b><br><small>${esc(x.car||d.car)} · ${esc(x.time)}</small></div><b class="pts">${x.pts||0}</b></div>`).join('')||'<p class="mu">Aucune course terminée.</p>'}
+ ${ui.auth?`<button class="btn w-full mt-3" onclick="drvForm('${d.id}')">✎ Modifier ce pilote</button>`:''}<button class="btn g w-full my-3" onclick="closeM()">Fermer</button></div></div></div>`}
+const closeM=()=>$('#modal').innerHTML='';
+
+/* ============ ADMIN ============ */
+function f(id,label,val,type='text',extra=''){return `<label class="l">${label}</label><input id="${id}" class="in" type="${type}" value="${esc(val)}" ${extra}>`}
+function fimg(id,label,val,max,type){return `<label class="l">${label}</label><div class="flex items-center gap-3"><img id="${id}_p" src="${esc(val||'')}" class="av" style="${val?'':'visibility:hidden;'}border-radius:10px;object-fit:contain;width:64px;height:64px" alt=""><div class="flex-1"><input type="hidden" id="${id}" value="${esc(val||'')}"><label class="btn g block text-center" style="cursor:pointer">📷 Choisir une image<input type="file" accept="image/*" hidden onchange="pick(this,'${id}',${max},'${type||'image/jpeg'}')"></label><div class="flex gap-2 mt-1.5"><input class="in" placeholder="…ou coller un lien https://" onchange="setImg('${id}',this.value.trim())"><button type="button" class="btn r" onclick="setImg('${id}','')">Retirer</button></div></div></div>`}
+function setImg(id,u){$('#'+id).value=u;const p=$('#'+id+'_p');p.src=u;p.style.visibility=u?'visible':'hidden'}
+function vAdmin(){
+ if(!ui.auth)return `<h2 class="text-3xl mb-3">Admin</h2><div class="card"><label class="l">Code PIN</label><input id="pin" type="password" inputmode="numeric" class="in" onkeydown="if(event.key==='Enter')login()"><button class="btn w-full mt-3" onclick="login()">Déverrouiller</button></div>`;
+ const T=[['look','Visuel'],['drv','Pilotes'],['team','Équipes'],['race','Courses'],['res','Résultats'],['data','Données']];
+ let b='';const s=S.settings;
+ if(ui.at==='look')b=`<div class="card">${f('s_name','Nom du championnat',s.name)}${fimg('s_logo','Logo',s.logo,256,'image/png')}${fimg('s_ban','Bannière',s.banner,1000)}<label class="l">Couleur principale</label><input id="s_ac" type="color" value="${s.accent}" class="h-11 w-full bg-transparent" oninput="document.documentElement.style.setProperty('--ac',this.value)">${f('s_scale','Barème de points (séparés par des virgules)',s.scale||DEF_SCALE.join(','))}${f('s_fl','Points bonus meilleur tour',s.flPts||0,'number')}${f('s_pin','Code PIN admin',s.pin)}<button class="btn w-full mt-4" onclick="saveLook()">Enregistrer</button></div>`;
+ if(ui.at==='drv')b=`<button class="btn w-full mb-3" onclick="drvForm()">+ Ajouter un pilote</button>`+S.drivers.map(d=>`<div class="row"><img class="av" src="${esc(d.photo||avatar(d))}" alt=""><div class="flex-1 min-w-0"><b class="truncate block">#${esc(d.number)} ${esc(d.name)}</b><small>${esc(d.team)} · ${esc(d.car)}</small></div><button class="btn g" onclick="drvForm('${d.id}')">Éditer</button><button class="btn r" onclick="delDrv('${d.id}')">✕</button></div>`).join('');
+ if(ui.at==='team'){const nm=teamNames();b=nm.length?nm.map((n,i)=>{const m=S.teamMeta[n]||{};return `<div class="card mb-2"><b class="hd text-xl">${esc(n)}</b>${fimg('tl'+i,'Logo de l’équipe',m.logo||'',200,'image/png')}<label class="l">Couleur</label><input id="tc${i}" type="color" value="${m.color||hex(n)}" class="h-10 w-full bg-transparent"></div>`}).join('')+'<button class="btn w-full" onclick="saveTeams()">Enregistrer les équipes</button>':'<p class="mu">Ajoutez d’abord des pilotes avec une équipe.</p>'}
+ if(ui.at==='race')b=`<button class="btn w-full mb-3" onclick="raceForm()">+ Créer une course</button>`+S.races.map(r=>`<div class="row"><div class="flex-1"><b>${esc(r.name)}</b><br><small>${esc(r.circuit)} · ${fdate(r.date)} · ${r.status==='done'?'Terminée':'À venir'}</small></div><button class="btn g" onclick="raceForm('${r.id}')">Éditer</button><button class="btn r" onclick="delRace('${r.id}')">✕</button></div>`).join('');
+ if(ui.at==='res'){b=`<label class="l">Course</label><select id="rsel" class="in mb-3" onchange="ui.rr=this.value;render()"><option value="">Choisir…</option>${S.races.map(r=>`<option value="${r.id}" ${ui.rr===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select>`;
+  if(ui.rr){const cur=S.results[ui.rr]||[];b+=S.drivers.map(d=>{const x=cur.find(c=>c.driverId===d.id)||{};return `<div class="card mb-2 rrow" data-d="${d.id}"><b>#${esc(d.number)} ${esc(d.name)}</b><div class="grid grid-cols-4 gap-2 mt-1"><div><label class="l">Pos.</label><input class="in r-pos" type="number" min="1" value="${x.pos||''}"></div><div class="col-span-2"><label class="l">Temps / écart</label><input class="in r-time" value="${esc(x.time||'')}" placeholder="+ 4.230s"></div><div><label class="l">Pts</label><input class="in r-pts" type="number" value="${x.pts??''}"></div></div><div class="flex gap-2 items-center mt-2"><input class="in r-car" value="${esc(x.car||'')}" placeholder="Voiture (défaut : ${esc(d.car)})"><label class="text-sm whitespace-nowrap"><input type="checkbox" class="r-fl" ${x.fl?'checked':''}> Meilleur tour</label></div></div>`}).join('')+`<div class="flex gap-2"><button class="btn g flex-1" onclick="applyScale()">Appliquer le barème</button><button class="btn flex-1" onclick="saveRes()">Enregistrer</button></div><p class="mu mt-2">L’enregistrement marque la course comme terminée.</p>`}}
+ if(ui.at==='data')b=`<div class="card"><button class="btn w-full mb-2" onclick="exp()">Publier : télécharger data.json</button><p class="mu mb-3">Place ce fichier data.json à côté de index.html sur ton hébergement : tous les spectateurs verront ces données à leur prochaine ouverture.</p><label class="btn g w-full block text-center mb-2">Importer les données (JSON)<input type="file" accept=".json" hidden onchange="imp(this)"></label><button class="btn r w-full" onclick="if(confirm('Remplacer toutes les données par la démo ?')){S=demo();save();brand();render()}">Réinitialiser (données de démo)</button></div>`;
+ return `<div class="flex justify-between items-center mb-3"><h2 class="text-3xl">Admin</h2><button class="chip" onclick="ui.auth=false;render()">Verrouiller</button></div><div class="flex gap-2 overflow-x-auto mb-3 pb-1">${T.map(t=>`<button class="chip ${ui.at===t[0]?'on':''}" onclick="ui.at='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`+b}
+const teamNames=()=>[...new Set(S.drivers.map(d=>d.team).filter(Boolean))];
+function saveTeams(){teamNames().forEach((n,i)=>S.teamMeta[n]={logo:$('#tl'+i).value,color:$('#tc'+i).value});save();render();toast('Équipes enregistrées')}
+function login(){if($('#pin').value===String(S.settings.pin)){ui.auth=true;try{localStorage.setItem('champ_admin','1')}catch(e){}render()}else toast('Code incorrect')}
+function val(id){return $('#'+id).value.trim()}
+function imgVal(id){return $('#'+id).value}
+function saveLook(){const s=S.settings;Object.assign(s,{name:val('s_name')||s.name,logo:imgVal('s_logo',s.logo),banner:imgVal('s_ban',s.banner),accent:$('#s_ac').value,pin:val('s_pin')||s.pin,scale:val('s_scale')||DEF_SCALE.join(','),flPts:+val('s_fl')||0});save();brand();render();toast('Enregistré')}
+function drvForm(id){const d=S.drivers.find(x=>x.id===id)||{name:'',number:'',team:'',car:'',cat:'',specs:'',photo:'',carPhoto:''};
+ $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)closeM()"><div class="sheet"><div class="wrap"><h2 class="text-2xl">${id?'Modifier':'Nouveau'} pilote</h2>${f('d_name','Nom',d.name)}${f('d_num','Numéro',d.number)}${f('d_team','Équipe',d.team,'text','list="teamlist"')}<datalist id="teamlist">${teamNames().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>${fimg('d_photo','Photo pilote',d.photo,300)}${f('d_car','Modèle de voiture',d.car)}${f('d_cat','Catégorie',d.cat)}${f('d_specs','Détails techniques',d.specs)}${fimg('d_cphoto','Photo voiture',d.carPhoto,900)}<div class="flex gap-2 my-4"><button class="btn g flex-1" onclick="closeM()">Annuler</button><button class="btn flex-1" onclick="saveDrv('${id||''}')">Enregistrer</button></div></div></div></div>`}
+function saveDrv(id){const o={name:val('d_name'),number:val('d_num'),team:val('d_team'),car:val('d_car'),cat:val('d_cat'),specs:val('d_specs')};if(!o.name)return toast('Nom requis');
+ const old=S.drivers.find(x=>x.id===id)||{};o.photo=imgVal('d_photo',old.photo);o.carPhoto=imgVal('d_cphoto',old.carPhoto);
+ if(id)Object.assign(old,o);else S.drivers.push({id:uid(),...o});save();closeM();render();toast('Pilote enregistré')}
+function delDrv(id){if(!confirm('Supprimer ce pilote et ses résultats ?'))return;S.drivers=S.drivers.filter(d=>d.id!==id);Object.keys(S.results).forEach(k=>S.results[k]=S.results[k].filter(x=>x.driverId!==id));save();render()}
+function raceForm(id){const r=S.races.find(x=>x.id===id)||{name:'',circuit:'',date:'',status:'next'};
+ $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)closeM()"><div class="sheet"><div class="wrap"><h2 class="text-2xl">${id?'Modifier':'Nouvelle'} course</h2>${f('r_name','Nom du Grand Prix',r.name)}${f('r_circ','Circuit',r.circuit)}${f('r_date','Date',r.date,'date')}${fimg('r_img','Image de la course',r.img||'',900)}${f('r_note','Notes / description',r.note||'')}<label class="l">Statut</label><select id="r_st" class="in"><option value="next" ${r.status!=='done'?'selected':''}>À venir</option><option value="done" ${r.status==='done'?'selected':''}>Terminée</option></select><div class="flex gap-2 my-4"><button class="btn g flex-1" onclick="closeM()">Annuler</button><button class="btn flex-1" onclick="saveRace('${id||''}')">Enregistrer</button></div></div></div></div>`}
+function saveRace(id){const o={name:val('r_name'),circuit:val('r_circ'),date:val('r_date'),status:$('#r_st').value,img:$('#r_img').value,note:val('r_note')};if(!o.name)return toast('Nom requis');
+ const r=S.races.find(x=>x.id===id);if(r)Object.assign(r,o);else S.races.push({id:uid(),...o});save();closeM();render()}
+function delRace(id){if(!confirm('Supprimer cette course ?'))return;S.races=S.races.filter(r=>r.id!==id);delete S.results[id];save();render()}
+function applyScale(){document.querySelectorAll('.rrow').forEach(r=>{const p=+r.querySelector('.r-pos').value;const t=r.querySelector('.r-time').value.toUpperCase();r.querySelector('.r-pts').value=p&&!t.includes('DNF')?((scale()[p-1]||0)+(r.querySelector('.r-fl').checked?(+S.settings.flPts||0):0)):0});toast('Barème F1 appliqué')}
+function saveRes(){const out=[];document.querySelectorAll('.rrow').forEach(r=>{const pos=+r.querySelector('.r-pos').value||0,time=r.querySelector('.r-time').value.trim();if(!pos&&!time)return;out.push({driverId:r.dataset.d,pos,time,pts:+r.querySelector('.r-pts').value||0,fl:r.querySelector('.r-fl').checked,car:r.querySelector('.r-car').value.trim()})});
+ out.sort((a,b)=>(a.pos||99)-(b.pos||99));S.results[ui.rr]=out;S.races.find(r=>r.id===ui.rr).status='done';save();toast('Résultats enregistrés');render()}
+function exp(){S.updated=S.updated||Date.now();save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='data.json';a.click()}
+function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.drivers||!d.races||!d.settings)throw 0;S=d;S.teamMeta=S.teamMeta||{};save();brand();render();toast('Données importées')}catch(e){toast('Fichier JSON invalide')}};r.readAsText(f)}
+
+/* ============ SHELL ============ */
+function render(){const s=S.settings;const V={champ:vChamp,races:vRaces,drivers:vDrivers,admin:vAdmin}[ui.tab]();
+ const N=[['champ','trophy','Championnat'],['races','flag','Courses'],['drivers','users','Pilotes'],['admin','settings','Admin']];
+ $('#app').innerHTML=`<div class="hdr">${s.logo?`<img src="${esc(s.logo)}" alt="">`:`<i data-lucide="flag" style="color:var(--ac)"></i>`}<span class="hd text-xl truncate">${esc(s.name)}</span></div><div class="wrap">${V}</div><nav class="nav">${N.map(n=>`<button class="${ui.tab===n[0]?'on':''}" onclick="ui.tab='${n[0]}';ui.race=null;render();scrollTo(0,0)"><i data-lucide="${n[1]}"></i>${n[2]}</button>`).join('')}</nav>`;
+ if(window.lucide)lucide.createIcons()}
+brand();render();
+/* Spectateurs : chargent data.json (publié par l'admin). L'appareil admin garde ses données locales. */
+function loadShared(){fetch('data.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(d&&d.drivers&&d.races&&d.settings&&(d.updated||0)>(S.updated||0)){S=d;S.teamMeta=S.teamMeta||{};DB.save(S);brand();render();toast('Données mises à jour')}}).catch(()=>{})}
+loadShared();
+</script></body></html>
