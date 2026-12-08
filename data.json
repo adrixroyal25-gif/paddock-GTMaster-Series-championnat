@@ -160,7 +160,7 @@
    "date": "2026-12-12",
    "status": "next",
    "img": "",
-   "note": ""
+   "note": "16h, 4.PM (UTC+1)"
   },
   {
    "id": "uktsxv0",
@@ -169,7 +169,7 @@
    "date": "2026-12-19",
    "status": "next",
    "img": "",
-   "note": ""
+   "note": "16h, 4.PM (UTC+1)"
   },
   {
    "id": "gl0sc1n",
@@ -178,7 +178,7 @@
    "date": "2026-12-26",
    "status": "next",
    "img": "",
-   "note": ""
+   "note": "16h, 4.PM (UTC+1)"
   }
  ],
  "results": {
@@ -241,5 +241,5 @@
    }
   ]
  },
- "updated": 1796569425768
+ "updated": 1796743816189
 }
