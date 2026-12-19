@@ -432,7 +432,7 @@
     "driverId": "pparvue",
     "pos": 4,
     "time": "",
-    "pts": 0,
+    "pts": 12,
     "fl": false,
     "car": ""
    },
@@ -454,5 +454,5 @@
    }
   ]
  },
- "updated": 1797716972122
+ "updated": 1797717345658
 }
