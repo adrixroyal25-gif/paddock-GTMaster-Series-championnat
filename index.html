@@ -137,10 +137,11 @@ function fimg(id,label,val,max,type){return `<label class="l">${label}</label><d
 function setImg(id,u){$('#'+id).value=u;const p=$('#'+id+'_p');p.src=u;p.style.visibility=u?'visible':'hidden'}
 function vAdmin(){
  if(!ui.auth)return `<h2 class="text-3xl mb-3">Admin</h2><div class="card"><label class="l">Code PIN</label><input id="pin" type="password" inputmode="numeric" class="in" onkeydown="if(event.key==='Enter')login()"><button class="btn w-full mt-3" onclick="login()">Déverrouiller</button></div>`;
- const T=[['look','Visuel'],['drv','Pilotes'],['team','Équipes'],['race','Courses'],['res','Résultats'],['data','Données']];
+ const T=[['look','Visuel'],['drv','Pilotes'],['reg','Inscriptions'],['team','Équipes'],['race','Courses'],['res','Résultats'],['data','Données']];
  let b='';const s=S.settings;
  if(ui.at==='look')b=`<div class="card">${f('s_name','Nom du championnat',s.name)}${fimg('s_logo','Logo',s.logo,256,'image/png')}${fimg('s_ban','Bannière',s.banner,1000)}<label class="l">Couleur principale</label><input id="s_ac" type="color" value="${s.accent}" class="h-11 w-full bg-transparent" oninput="document.documentElement.style.setProperty('--ac',this.value)">${f('s_scale','Barème de points (séparés par des virgules)',s.scale||DEF_SCALE.join(','))}${f('s_fl','Points bonus meilleur tour',s.flPts||0,'number')}${f('s_pin','Code PIN admin',s.pin)}<button class="btn w-full mt-4" onclick="saveLook()">Enregistrer</button></div>`;
  if(ui.at==='drv')b=`<button class="btn w-full mb-3" onclick="drvForm()">+ Ajouter un pilote</button>`+S.drivers.map(d=>`<div class="row"><img class="av" src="${esc(d.photo||avatar(d))}" alt=""><div class="flex-1 min-w-0"><b class="truncate block">#${esc(d.number)} ${esc(d.name)}</b><small>${esc(d.team)} · ${esc(d.car)}</small></div><button class="btn g" onclick="drvForm('${d.id}')">Éditer</button><button class="btn r" onclick="delDrv('${d.id}')">✕</button></div>`).join('');
+ if(ui.at==='reg')b=vRegAdmin();
  if(ui.at==='team'){const nm=teamNames();b=nm.length?nm.map((n,i)=>{const m=S.teamMeta[n]||{};return `<div class="card mb-2"><b class="hd text-xl">${esc(n)}</b>${fimg('tl'+i,'Logo de l’équipe',m.logo||'',200,'image/png')}<label class="l">Couleur</label><input id="tc${i}" type="color" value="${m.color||hex(n)}" class="h-10 w-full bg-transparent"></div>`}).join('')+'<button class="btn w-full" onclick="saveTeams()">Enregistrer les équipes</button>':'<p class="mu">Ajoutez d’abord des pilotes avec une équipe.</p>'}
  if(ui.at==='race')b=`<button class="btn w-full mb-3" onclick="raceForm()">+ Créer une course</button>`+S.races.map(r=>`<div class="row"><div class="flex-1"><b>${esc(r.name)}</b><br><small>${esc(r.circuit)} · ${fdate(r.date)} · ${r.status==='done'?'Terminée':'À venir'}</small></div><button class="btn g" onclick="raceForm('${r.id}')">Éditer</button><button class="btn r" onclick="delRace('${r.id}')">✕</button></div>`).join('');
  if(ui.at==='res'){b=`<label class="l">Course</label><select id="rsel" class="in mb-3" onchange="ui.rr=this.value;render()"><option value="">Choisir…</option>${S.races.map(r=>`<option value="${r.id}" ${ui.rr===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select>`;
@@ -157,8 +158,8 @@ function drvForm(id){const d=S.drivers.find(x=>x.id===id)||{name:'',number:'',te
  $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)closeM()"><div class="sheet"><div class="wrap"><h2 class="text-2xl">${id?'Modifier':'Nouveau'} pilote</h2>${f('d_name','Nom',d.name)}${f('d_num','Numéro',d.number)}${f('d_team','Équipe',d.team,'text','list="teamlist"')}<datalist id="teamlist">${teamNames().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>${fimg('d_photo','Photo pilote',d.photo,300)}${f('d_car','Modèle de voiture',d.car)}${f('d_cat','Catégorie',d.cat)}${f('d_specs','Détails techniques',d.specs)}${fimg('d_cphoto','Photo voiture',d.carPhoto,900)}<div class="flex gap-2 my-4"><button class="btn g flex-1" onclick="closeM()">Annuler</button><button class="btn flex-1" onclick="saveDrv('${id||''}')">Enregistrer</button></div></div></div></div>`}
 function saveDrv(id){const o={name:val('d_name'),number:val('d_num'),team:val('d_team'),car:val('d_car'),cat:val('d_cat'),specs:val('d_specs')};if(!o.name)return toast('Nom requis');
  const old=S.drivers.find(x=>x.id===id)||{};o.photo=imgVal('d_photo',old.photo);o.carPhoto=imgVal('d_cphoto',old.carPhoto);
- if(id)Object.assign(old,o);else S.drivers.push({id:uid(),...o});save();closeM();render();toast('Pilote enregistré')}
-function delDrv(id){if(!confirm('Supprimer ce pilote et ses résultats ?'))return;S.drivers=S.drivers.filter(d=>d.id!==id);Object.keys(S.results).forEach(k=>S.results[k]=S.results[k].filter(x=>x.driverId!==id));save();render()}
+ if(id)Object.assign(old,o);else S.drivers.push({id:uid(),...o});save();closeM();render();toast('Pilote enregistré');push(id?old:S.drivers.at(-1),true)}
+function delDrv(id){if(!confirm('Supprimer ce pilote et ses résultats ?'))return;if(S.settings.regUrl&&regKey)api({action:'remove',key:regKey,id}).catch(()=>toast('Suppression non partagée'));S.drivers=S.drivers.filter(d=>d.id!==id);Object.keys(S.results).forEach(k=>S.results[k]=S.results[k].filter(x=>x.driverId!==id));save();render()}
 function raceForm(id){const r=S.races.find(x=>x.id===id)||{name:'',circuit:'',date:'',status:'next'};
  $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)closeM()"><div class="sheet"><div class="wrap"><h2 class="text-2xl">${id?'Modifier':'Nouvelle'} course</h2>${f('r_name','Nom du Grand Prix',r.name)}${f('r_circ','Circuit',r.circuit)}${f('r_date','Date',r.date,'date')}${fimg('r_img','Image de la course',r.img||'',900)}${f('r_note','Notes / description',r.note||'')}<label class="l">Statut</label><select id="r_st" class="in"><option value="next" ${r.status!=='done'?'selected':''}>À venir</option><option value="done" ${r.status==='done'?'selected':''}>Terminée</option></select><div class="flex gap-2 my-4"><button class="btn g flex-1" onclick="closeM()">Annuler</button><button class="btn flex-1" onclick="saveRace('${id||''}')">Enregistrer</button></div></div></div></div>`}
 function saveRace(id){const o={name:val('r_name'),circuit:val('r_circ'),date:val('r_date'),status:$('#r_st').value,img:$('#r_img').value,note:val('r_note')};if(!o.name)return toast('Nom requis');
@@ -170,13 +171,65 @@ function saveRes(){const out=[];document.querySelectorAll('.rrow').forEach(r=>{c
 function exp(){S.updated=S.updated||Date.now();save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='data.json';a.click()}
 function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.drivers||!d.races||!d.settings)throw 0;S=d;S.teamMeta=S.teamMeta||{};save();brand();render();toast('Données importées')}catch(e){toast('Fichier JSON invalide')}};r.readAsText(f)}
 
+/* ============ INSCRIPTIONS ============ */
+let regDraft={}, regDone='', regBusy=false, regList=null, regKey='';
+try{regKey=localStorage.getItem('champ_regkey')||''}catch(e){}
+const REG_F=['i_code','i_name','i_num','i_team','i_car','i_cat','i_contact','i_photo','i_cphoto'];
+function keepDraft(){REG_F.forEach(k=>{const e=$('#'+k);if(e)regDraft[k]=e.value})}
+/* "text/plain" évite le blocage CORS avec Google Apps Script */
+function api(body){return fetch(S.settings.regUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json())}
+let myCode='';
+try{myCode=localStorage.getItem('champ_mycode')||''}catch(e){}
+function vReg(){
+ const h='<h2 class="text-3xl mb-3">Ma fiche pilote</h2>';
+ if(!S.settings.regUrl)return h+'<div class="card"><p class="mu">Les inscriptions ne sont pas encore ouvertes.</p></div>';
+ const v=k=>regDraft[k]||'', edit=!!regDraft.edit;
+ const top=edit?'':`<div class="card mb-3">${f('i_mine','Déjà inscrit ? Entre ton code personnel',myCode)}<button class="btn g w-full mt-2" onclick="openMine()">Modifier ma fiche</button></div>`;
+ const done=regDone?`<div class="card mb-3"><h3 class="text-2xl">Inscription réussie</h3><p>Ton code personnel : <b>${esc(regDone)}</b></p><p class="mu">Note-le, il sert à modifier ta fiche.</p></div>`:'';
+ return h+done+top+`<div class="card"><h3 class="text-xl">${edit?'Modifier ma fiche':'Nouvelle inscription'}</h3>${edit?'':f('i_code','Code d’inscription (donné par l’organisateur)',v('i_code'))}${f('i_name','Nom et prénom',v('i_name'),'text','maxlength="60"')}${f('i_num','Numéro de course',v('i_num'),'text','inputmode="numeric" maxlength="3"')}${f('i_team','Équipe (ou Indépendant)',v('i_team'),'text','maxlength="60"')}${f('i_car','Modèle de voiture',v('i_car'),'text','maxlength="60"')}${f('i_cat','Catégorie',v('i_cat')||'GT3','text','maxlength="20"')}${f('i_contact','Contact (visible par l’organisateur)',v('i_contact'),'text','maxlength="80"')}${fimg('i_photo','Photo pilote',v('i_photo'),300)}${fimg('i_cphoto','Photo voiture',v('i_cphoto'),600)}<button id="i_btn" class="btn w-full mt-4" onclick="sendReg()" ${regBusy?'disabled':''}>${regBusy?'Envoi…':edit?'Enregistrer mes changements':'M’inscrire'}</button>${edit?'<button class="btn g w-full mt-2" onclick="leaveMine()">Fermer</button>':''}</div>`}
+function leaveMine(){regDraft={};$('#app').innerHTML='';render()}
+async function openMine(){const c=val('i_mine').toUpperCase();if(!c)return toast('Entre ton code');
+ try{const r=await api({action:'me',secret:c});if(!r.ok)return toast(r.error);const x=r.pilot;myCode=c;try{localStorage.setItem('champ_mycode',c)}catch(e){}
+  regDone='';regDraft={edit:1,id:x.id,i_name:x.name,i_num:x.number,i_team:x.team,i_car:x.car,i_cat:x.cat,i_contact:x.contact,i_photo:x.photo,i_cphoto:x.carPhoto};$('#app').innerHTML='';render()}catch(e){toast('Connexion impossible')}}
+/* Réduit une image pour qu'elle tienne dans une case du Google Sheet (< 50 000 caractères) */
+function shrink(src){return new Promise(res=>{if(!src||!src.startsWith('data:')||src.length<45000)return res(src||'');const i=new Image();i.onload=()=>{let w=Math.min(i.width,600),q=.75,out;do{const c=document.createElement('canvas');c.width=w;c.height=Math.round(i.height*w/i.width);c.getContext('2d').drawImage(i,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);w=Math.round(w*.8);q=Math.max(.5,q-.05)}while(out.length>=45000&&w>80);res(out)};i.onerror=()=>res('');i.src=src})}
+async function sendReg(){keepDraft();const d=regDraft,edit=!!d.edit,t=k=>(d[k]||'').trim();
+ if((!edit&&!t('i_code'))||!t('i_name')||!t('i_car'))return toast('Remplis le code, le nom et la voiture');
+ if(!/^\d{1,3}$/.test(t('i_num')))return toast('Numéro : 1 à 3 chiffres');
+ if(S.drivers.some(x=>x.id!==d.id&&String(x.number).trim()===t('i_num')))return toast('Ce numéro est déjà pris');
+ regBusy=true;render();
+ try{const r=await api({action:edit?'update':'register',code:t('i_code'),secret:myCode,name:t('i_name'),number:t('i_num'),team:t('i_team')||'Indépendant',car:t('i_car'),cat:t('i_cat'),contact:t('i_contact'),photo:await shrink(d.i_photo),carPhoto:await shrink(d.i_cphoto)});
+  if(r.ok){if(!edit){regDone=myCode=r.secret;try{localStorage.setItem('champ_mycode',myCode)}catch(e){}regDraft={}}toast(edit?'Fiche mise à jour':'Bienvenue !');await sync(true)}else toast(r.error||'Refusé')}
+ catch(e){toast('Envoi impossible. Vérifie ta connexion.')}
+ regBusy=false;$('#app').innerHTML='';render()}
+
+/* ----- synchronisation en direct ----- */
+async function sync(quiet){if(!S.settings.regUrl)return;
+ try{const r=await api({action:'public'});if(!r.ok)return;const before=JSON.stringify(S.drivers);
+  S.drivers=S.drivers.filter(d=>!r.removed.includes(d.id));
+  r.list.forEach(x=>{const d=S.drivers.find(y=>y.id===x.id);if(!d)return S.drivers.push({specs:'',...x});
+   const {photo,carPhoto,...rest}=x;Object.assign(d,rest);if(photo)d.photo=photo;if(carPhoto)d.carPhoto=carPhoto});
+  if(JSON.stringify(S.drivers)!==before){DB.save(S);if(!quiet&&!['reg','admin'].includes(ui.tab)&&!$('#modal').innerHTML)render()}}catch(e){}}
+setInterval(()=>{if(!document.hidden)sync()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+
+/* ----- côté organisateur ----- */
+function vRegAdmin(){
+ return `<div class="card mb-3">${f('g_url','Lien du script Google (finit par /exec)',S.settings.regUrl||'','url')}${f('g_key','Clé organisateur (celle du script)',regKey,'password')}<button class="btn w-full mt-3" onclick="saveRegCfg()&&render()">Enregistrer</button></div><p class="mu mb-2">Donne un code personnel aux pilotes déjà inscrits :</p>`+S.drivers.map(d=>`<div class="row"><div class="flex-1">#${esc(d.number)} ${esc(d.name)}</div><button class="btn g" onclick="giveCode('${esc(d.id)}')">Code perso</button></div>`).join('')}
+function saveRegCfg(){const u=val('g_url');if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('Le lien doit finir par /exec');return false}
+ regKey=val('g_key');try{localStorage.setItem('champ_regkey',regKey)}catch(e){}
+ if(u!==(S.settings.regUrl||'')){S.settings.regUrl=u;save()}toast('Enregistré');return true}
+async function push(d,overwrite){if(!S.settings.regUrl)return;if(!regKey){toast('Clé organisateur manquante : changement non partagé');return}
+ try{const r=await api({action:'save',key:regKey,overwrite,pilot:{...d,photo:await shrink(d.photo),carPhoto:await shrink(d.carPhoto)}});if(!r.ok)toast(r.error);return r}catch(e){toast('Script injoignable')}}
+async function giveCode(id){const r=await push(S.drivers.find(d=>d.id===id),false);if(r&&r.ok)prompt('Code personnel à envoyer au pilote :',r.secret)}
+
 /* ============ SHELL ============ */
-function render(){const s=S.settings;const V={champ:vChamp,races:vRaces,drivers:vDrivers,admin:vAdmin}[ui.tab]();
- const N=[['champ','trophy','Championnat'],['races','flag','Courses'],['drivers','users','Pilotes'],['admin','settings','Admin']];
+function render(){keepDraft();const s=S.settings;const V={champ:vChamp,races:vRaces,drivers:vDrivers,reg:vReg,admin:vAdmin}[ui.tab]();
+ const N=[['champ','trophy','Championnat'],['races','flag','Courses'],['drivers','users','Pilotes'],['reg','user-plus','Ma fiche'],['admin','settings','Admin']];
  $('#app').innerHTML=`<div class="hdr">${s.logo?`<img src="${esc(s.logo)}" alt="">`:`<i data-lucide="flag" style="color:var(--ac)"></i>`}<span class="hd text-xl truncate">${esc(s.name)}</span></div><div class="wrap">${V}</div><nav class="nav">${N.map(n=>`<button class="${ui.tab===n[0]?'on':''}" onclick="ui.tab='${n[0]}';ui.race=null;render();scrollTo(0,0)"><i data-lucide="${n[1]}"></i>${n[2]}</button>`).join('')}</nav>`;
  if(window.lucide)lucide.createIcons()}
 brand();render();
 /* Spectateurs : chargent data.json (publié par l'admin). L'appareil admin garde ses données locales. */
-function loadShared(){fetch('data.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(d&&d.drivers&&d.races&&d.settings&&(d.updated||0)>(S.updated||0)){S=d;S.teamMeta=S.teamMeta||{};DB.save(S);brand();render();toast('Données mises à jour')}}).catch(()=>{})}
+function loadShared(){fetch('data.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(d&&d.drivers&&d.races&&d.settings&&(d.updated||0)>(S.updated||0)){S=d;S.teamMeta=S.teamMeta||{};DB.save(S);brand();render();toast('Données mises à jour')}sync()}).catch(()=>sync())}
 loadShared();
 </script></body></html>
