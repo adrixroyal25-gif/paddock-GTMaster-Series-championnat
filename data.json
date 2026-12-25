@@ -7,7 +7,8 @@
   "accent": "#ff5a1f",
   "pin": "1701",
   "scale": "25,18,15,12,10,8,6,4,2,1",
-  "flPts": 0
+  "flPts": 0,
+  "regUrl": "https://script.google.com/macros/s/AKfycbw9zhwPUw1GC54JdtxtHVOEUf-fAvLYx8trJgODkTOjqy2oAsc-MOuM7phQnBcBzStTow/exec"
  },
  "drivers": [
   {
@@ -454,5 +455,5 @@
    }
   ]
  },
- "updated": 1797717345658
+ "updated": 1798234625412
 }
